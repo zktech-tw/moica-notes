@@ -1,0 +1,370 @@
+{
+ "format": "cardscope-fixture-template",
+ "formatVersion": 1,
+ "x509": true,
+ "validityYears": 28,
+ "root": {
+  "name": "Certificate",
+  "class": "universal",
+  "tag": 16,
+  "constructed": true,
+  "headerLength": 4,
+  "length": 1405,
+  "children": [
+   {
+    "name": "tbsCertificate",
+    "class": "universal",
+    "tag": 16,
+    "constructed": true,
+    "headerLength": 4,
+    "length": 869,
+    "children": [
+     {
+      "name": "version",
+      "class": "context",
+      "tag": 0,
+      "constructed": true,
+      "headerLength": 2,
+      "length": 3,
+      "children": [
+       { "name": "INTEGER", "class": "universal", "tag": 2, "constructed": false, "headerLength": 2, "length": 1, "value": "2 (0x02)", "hex": "02" }
+      ]
+     },
+     { "name": "serialNumber", "class": "universal", "tag": 2, "constructed": false, "headerLength": 2, "length": 17, "hidden": { "bytes": 17 } },
+     {
+      "name": "signature",
+      "class": "universal",
+      "tag": 16,
+      "constructed": true,
+      "headerLength": 2,
+      "length": 13,
+      "children": [
+       { "name": "OBJECT", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 9, "value": "sha256WithRSAEncryption (1.2.840.113549.1.1.11)", "hex": "2a864886f70d01010b" },
+       { "name": "NULL", "class": "universal", "tag": 5, "constructed": false, "headerLength": 2, "length": 0, "hex": "" }
+      ]
+     },
+     {
+      "name": "issuer",
+      "class": "universal",
+      "tag": 16,
+      "constructed": true,
+      "headerLength": 2,
+      "length": 88,
+      "children": [
+       {
+        "name": "RDN countryName",
+        "class": "universal",
+        "tag": 17,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 11,
+        "children": [
+         {
+          "name": "attribute",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 9,
+          "children": [
+           { "name": "type", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "countryName (2.5.4.6)", "hex": "550406" },
+           { "name": "countryName", "class": "universal", "tag": 19, "constructed": false, "headerLength": 2, "length": 2, "value": "TW", "hex": "5457" }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "RDN organizationName",
+        "class": "universal",
+        "tag": 17,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 18,
+        "children": [
+         {
+          "name": "attribute",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 16,
+          "children": [
+           { "name": "type", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "organizationName (2.5.4.10)", "hex": "55040a" },
+           { "name": "organizationName", "class": "universal", "tag": 12, "constructed": false, "headerLength": 2, "length": 9, "value": "行政院", "hex": "e8a18ce694bfe999a2" }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "RDN commonName",
+        "class": "universal",
+        "tag": 17,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 53,
+        "children": [
+         {
+          "name": "attribute",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 51,
+          "children": [
+           { "name": "type", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "commonName (2.5.4.3)", "hex": "550403" },
+           { "name": "commonName", "class": "universal", "tag": 12, "constructed": false, "headerLength": 2, "length": 44, "value": "Government Root Certification Authority - G3", "hex": "476f7665726e6d656e7420526f6f742043657274696669636174696f6e20417574686f72697479202d204733" }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "validity",
+      "class": "universal",
+      "tag": 16,
+      "constructed": true,
+      "headerLength": 2,
+      "length": 30,
+      "children": [
+       { "name": "notBefore", "class": "universal", "tag": 23, "constructed": false, "headerLength": 2, "length": 13, "hidden": { "bytes": 13, "time": "UTCTime" } },
+       { "name": "notAfter", "class": "universal", "tag": 23, "constructed": false, "headerLength": 2, "length": 13, "hidden": { "bytes": 13, "time": "UTCTime" } }
+      ]
+     },
+     {
+      "name": "subject",
+      "class": "universal",
+      "tag": 16,
+      "constructed": true,
+      "headerLength": 2,
+      "length": 88,
+      "children": [
+       {
+        "name": "RDN countryName",
+        "class": "universal",
+        "tag": 17,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 11,
+        "children": [
+         {
+          "name": "attribute",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 9,
+          "children": [
+           { "name": "type", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "countryName (2.5.4.6)", "hex": "550406" },
+           { "name": "countryName", "class": "universal", "tag": 19, "constructed": false, "headerLength": 2, "length": 2, "hidden": { "bytes": 2, "characters": 2, "classes": ["latin"] } }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "RDN organizationName",
+        "class": "universal",
+        "tag": 17,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 18,
+        "children": [
+         {
+          "name": "attribute",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 16,
+          "children": [
+           { "name": "type", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "organizationName (2.5.4.10)", "hex": "55040a" },
+           { "name": "organizationName", "class": "universal", "tag": 12, "constructed": false, "headerLength": 2, "length": 9, "hidden": { "bytes": 9, "characters": 3, "classes": ["cjk"] } }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "RDN commonName",
+        "class": "universal",
+        "tag": 17,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 53,
+        "children": [
+         {
+          "name": "attribute",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 51,
+          "children": [
+           { "name": "type", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "commonName (2.5.4.3)", "hex": "550403" },
+           { "name": "commonName", "class": "universal", "tag": 12, "constructed": false, "headerLength": 2, "length": 44, "hidden": { "bytes": 44, "characters": 44, "classes": ["digits", "latin", "other"] } }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "subjectPublicKeyInfo",
+      "class": "universal",
+      "tag": 16,
+      "constructed": true,
+      "headerLength": 4,
+      "length": 546,
+      "children": [
+       {
+        "name": "algorithm",
+        "class": "universal",
+        "tag": 16,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 13,
+        "children": [
+         { "name": "OBJECT", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 9, "value": "rsaEncryption (1.2.840.113549.1.1.1)", "hex": "2a864886f70d010101" },
+         { "name": "NULL", "class": "universal", "tag": 5, "constructed": false, "headerLength": 2, "length": 0, "hex": "" }
+        ]
+       },
+       {
+        "name": "subjectPublicKey",
+        "class": "universal",
+        "tag": 3,
+        "constructed": false,
+        "headerLength": 4,
+        "length": 527,
+        "unusedBits": 0,
+        "children": [
+         {
+          "name": "RSAPublicKey",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 4,
+          "length": 522,
+          "children": [
+           { "name": "modulus", "class": "universal", "tag": 2, "constructed": false, "headerLength": 4, "length": 513, "modulusBits": 4096, "hidden": { "bytes": 513 } },
+           { "name": "publicExponent", "class": "universal", "tag": 2, "constructed": false, "headerLength": 2, "length": 3, "value": "65537 (0x010001)", "hex": "010001" }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "extensions",
+      "class": "context",
+      "tag": 3,
+      "constructed": true,
+      "headerLength": 2,
+      "length": 66,
+      "children": [
+       {
+        "name": "list",
+        "class": "universal",
+        "tag": 16,
+        "constructed": true,
+        "headerLength": 2,
+        "length": 64,
+        "children": [
+         {
+          "name": "basicConstraints",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 15,
+          "children": [
+           { "name": "extnID", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "basicConstraints (2.5.29.19)", "hex": "551d13" },
+           { "name": "critical", "class": "universal", "tag": 1, "constructed": false, "headerLength": 2, "length": 1, "value": "TRUE", "hex": "ff" },
+           {
+            "name": "extnValue",
+            "class": "universal",
+            "tag": 4,
+            "constructed": false,
+            "headerLength": 2,
+            "length": 5,
+            "children": [
+             {
+              "name": "value",
+              "class": "universal",
+              "tag": 16,
+              "constructed": true,
+              "headerLength": 2,
+              "length": 3,
+              "children": [
+               { "name": "BOOLEAN", "class": "universal", "tag": 1, "constructed": false, "headerLength": 2, "length": 1, "value": "TRUE", "hex": "ff" }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "subjectKeyIdentifier",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 29,
+          "children": [
+           { "name": "extnID", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "subjectKeyIdentifier (2.5.29.14)", "hex": "551d0e" },
+           {
+            "name": "extnValue",
+            "class": "universal",
+            "tag": 4,
+            "constructed": false,
+            "headerLength": 2,
+            "length": 22,
+            "children": [
+             { "name": "value", "class": "universal", "tag": 4, "constructed": false, "headerLength": 2, "length": 20, "hidden": { "bytes": 20 } }
+            ]
+           }
+          ]
+         },
+         {
+          "name": "keyUsage",
+          "class": "universal",
+          "tag": 16,
+          "constructed": true,
+          "headerLength": 2,
+          "length": 14,
+          "children": [
+           { "name": "extnID", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 3, "value": "keyUsage (2.5.29.15)", "hex": "551d0f" },
+           { "name": "critical", "class": "universal", "tag": 1, "constructed": false, "headerLength": 2, "length": 1, "value": "TRUE", "hex": "ff" },
+           {
+            "name": "extnValue",
+            "class": "universal",
+            "tag": 4,
+            "constructed": false,
+            "headerLength": 2,
+            "length": 4,
+            "children": [
+             { "name": "keyUsageBits", "class": "universal", "tag": 3, "constructed": false, "headerLength": 2, "length": 2, "unusedBits": 1, "value": "digitalSignature, keyCertSign, cRLSign", "hex": "0186" }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "signatureAlgorithm",
+    "class": "universal",
+    "tag": 16,
+    "constructed": true,
+    "headerLength": 2,
+    "length": 13,
+    "children": [
+     { "name": "OBJECT", "class": "universal", "tag": 6, "constructed": false, "headerLength": 2, "length": 9, "value": "sha256WithRSAEncryption (1.2.840.113549.1.1.11)", "hex": "2a864886f70d01010b" },
+     { "name": "NULL", "class": "universal", "tag": 5, "constructed": false, "headerLength": 2, "length": 0, "hex": "" }
+    ]
+   },
+   { "name": "signatureValue", "class": "universal", "tag": 3, "constructed": false, "headerLength": 4, "length": 513, "unusedBits": 0, "hidden": { "bytes": 513 } }
+  ]
+ }
+}
