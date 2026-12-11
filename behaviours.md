@@ -9,6 +9,7 @@
 簽章用和加密用各一對、各一張憑證。
 
 - **依據**：作業基準 §6.1.7（頁 55）：「用戶憑證包含簽章用及加密用的 2 對金鑰對。」兩張憑證的金鑰用途（keyUsage）寫什麼，作業基準沒有寫；**實測**：兩張結構相同，只差金鑰用途和金鑰，而且卡片肯用加密金鑰簽章（[iamreal ADR-0010](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0010-check-key-usage-in-certificate-circuit.md)，一張卡片，2026-11-14）。
+- **實測**（另一張卡）：簽章用是 `digitalSignature`，加密用是 `keyEncipherment`、`dataEncipherment`（[結構](observations/2026-12-11-certificate-shape.md)）。
 - **為什麼重要**：電路要自己檢查金鑰用途是簽章。不檢查的話，一張卡片有兩個匿名編號。
 
 ### MOICA-KEY-02　行動自然人憑證是另一把金鑰
@@ -97,6 +98,7 @@
 ### MOICA-CERT-02　延伸欄位的順序是觀察到的
 
 - **依據**：**實測**：三張憑證順序相同；**轉述**：格式剖繪說實際順序可能不同（[iamreal ADR-0010](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0010-check-key-usage-in-certificate-circuit.md)）。
+- **實測**（又一張卡）：順序列在[格式](formats.md)。
 - **為什麼重要**：照固定順序讀欄位的電路，遇到不同順序要直接失敗，不能讀錯。
 
 ### MOICA-CERT-03　憑證裡可能有電子郵件
@@ -112,6 +114,7 @@
 ### MOICA-CERT-05　憑證裡有身分證字號末四碼
 
 - **依據**：**實測**和**轉述**：在主體目錄屬性裡（[iamreal ADR-0011](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0011-accept-only-citizen-primary-card-certificates.md)）。
+- **實測**：一張卡的簽章用和加密用憑證都有四個數字的屬性（[格式](formats.md)）。
 - **為什麼重要**：電路讀得到，不要輸出。
 
 ## 發證金鑰（CA）

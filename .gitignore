@@ -8,3 +8,5 @@
 *.key
 masked-report*
 .DS_Store
+__pycache__/
+fixtures/out/
