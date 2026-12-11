@@ -1,0 +1,10 @@
+# 真的憑證、簽章和清冊不進版控
+*.cer
+*.crt
+*.der
+*.pem
+*.p7b
+*.crl
+*.key
+masked-report*
+.DS_Store
