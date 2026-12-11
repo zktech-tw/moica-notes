@@ -8,19 +8,19 @@
 
 簽章用和加密用各一對、各一張憑證。
 
-- **依據**：作業基準 §6.1.7（頁 55）：「用戶憑證包含簽章用及加密用的 2 對金鑰對。」兩張憑證的金鑰用途（keyUsage）寫什麼，作業基準沒有寫；**實測**：兩張結構相同，只差金鑰用途和金鑰，而且卡片肯用加密金鑰簽章（iamreal ADR-0010，一張卡片，2026-11-14[^iamreal-adr0010]）。
+- **依據**：作業基準 §6.1.7（頁 55）：「用戶憑證包含簽章用及加密用的 2 對金鑰對。」兩張憑證的金鑰用途（keyUsage）寫什麼，作業基準沒有寫；**實測**：兩張結構相同，只差金鑰用途和金鑰，而且卡片肯用加密金鑰簽章（[iamreal ADR-0010](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0010-check-key-usage-in-certificate-circuit.md)，一張卡片，2026-11-14）。
 - **為什麼重要**：電路要自己檢查金鑰用途是簽章。不檢查的話，一張卡片有兩個匿名編號。
 
 ### MOICA-KEY-02　行動自然人憑證是另一把金鑰
 
 手機上的行動自然人憑證有自己的金鑰，效期 1 年，到期不能展期。
 
-- **依據**：作業基準 §4.2 第 3 點（頁 22）：持有效期內 IC 卡的人可以線上申請；§6.1.1.2（頁 54）：金鑰在行動載具內產製；§6.3.2.2（頁 59）：「效期到期後不得展期，需重新產製金鑰對」。**實測**：內政部的憑證查詢系統顯示行動憑證是另外簽發的一組，序號和實體卡的不同（2026-11-15，iamreal ADR-0011[^iamreal-adr0011]）。**推論**：同一個人可以同時有有效的實體卡憑證和行動憑證。
-- **為什麼重要**：不排除的話，一人至少兩個匿名編號，行動憑證那一個每年換。另外，金鑰在手機上產生，持有人比較有機會影響金鑰怎麼生成；匿名編號要唯一，前提是持卡人選不了自己的金鑰：刻意做出來的金鑰可以讓同一段字有不只一個驗得過的簽章（iamreal ADR-0011[^iamreal-adr0011]）。
+- **依據**：作業基準 §4.2 第 3 點（頁 22）：持有效期內 IC 卡的人可以線上申請；§6.1.1.2（頁 54）：金鑰在行動載具內產製；§6.3.2.2（頁 59）：「效期到期後不得展期，需重新產製金鑰對」。**實測**：內政部的憑證查詢系統顯示行動憑證是另外簽發的一組，序號和實體卡的不同（2026-11-15，[iamreal ADR-0011](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0011-accept-only-citizen-primary-card-certificates.md)）。**推論**：同一個人可以同時有有效的實體卡憑證和行動憑證。
+- **為什麼重要**：不排除的話，一人至少兩個匿名編號，行動憑證那一個每年換。另外，金鑰在手機上產生，持有人比較有機會影響金鑰怎麼生成；匿名編號要唯一，前提是持卡人選不了自己的金鑰：刻意做出來的金鑰可以讓同一段字有不只一個驗得過的簽章（[iamreal ADR-0011](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0011-accept-only-citizen-primary-card-certificates.md)）。
 
 ### MOICA-KEY-03　附卡
 
-- **依據**：**轉述**。兩版作業基準（2.1、2.2）全文沒有「附卡」。說法來自《政府機關公開金鑰基礎建設憑證及憑證廢止清冊格式剖繪》：主體目錄屬性的 `cardHolderRank` 標 `secondary` 是附卡、`mobile` 是行動載具，沒有這個屬性的是正卡（iamreal ADR-0011 引第 2.4 版[^iamreal-adr0011]）。**未確認**：沒有人看過附卡憑證的實物。
+- **依據**：**轉述**。兩版作業基準（2.1、2.2）全文沒有「附卡」。說法來自《政府機關公開金鑰基礎建設憑證及憑證廢止清冊格式剖繪》：主體目錄屬性的 `cardHolderRank` 標 `secondary` 是附卡、`mobile` 是行動載具，沒有這個屬性的是正卡（[iamreal ADR-0011](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0011-accept-only-citizen-primary-card-certificates.md) 引第 2.4 版）。**未確認**：沒有人看過附卡憑證的實物。
 - **為什麼重要**：附卡有自己的金鑰和簽章憑證的話，就是多一個匿名編號。要排除，得檢查主體目錄屬性。
 
 ### MOICA-KEY-04　換發就是換金鑰
@@ -44,7 +44,7 @@
 
 展期簽發新憑證：同一把金鑰、新的序號、較晚的到期日。
 
-- **依據**：作業基準 §4.6（頁 26）：「新憑證只對有效期限(notAfter)予以展延一段時間，給予1個新的憑證序號。」效期 5 年，得展期 1 次 3 年（§6.3.2.2，頁 58–59）。`notBefore` 不變是**轉述**（內政部對 iamreal 詢問的回覆，ADR-0008[^iamreal-adr0008]）。**推論**：舊憑證到期前展期的話，同一把金鑰有兩個序號同時有效。
+- **依據**：作業基準 §4.6（頁 26）：「新憑證只對有效期限(notAfter)予以展延一段時間，給予1個新的憑證序號。」效期 5 年，得展期 1 次 3 年（§6.3.2.2，頁 58–59）。`notBefore` 不變是**轉述**（內政部對 iamreal 詢問的回覆，[ADR-0008](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0008-add-validity-check-to-certificate-circuit.md)）。**推論**：舊憑證到期前展期的話，同一把金鑰有兩個序號同時有效。
 - **為什麼重要**：匿名編號從金鑰簽章算，展期後不變；從憑證序號算就會變。
 
 ### MOICA-LIFE-02　過期三年內還能展期
@@ -69,17 +69,17 @@
 - **依據**：**作業基準**，分兩件事：
   1. 單純過期的憑證從來沒有被廢止，所以不會在清冊上。廢止是在有效期間內提前終止（附錄 1，頁 87）。
   2. 被廢止的憑證過期後**可以**從清冊移除：§4.9.3.2（頁 33–34）寫公告「直至該廢止憑證到期為止」，§4.10.1（頁 39）寫廢止資訊「須至該被廢止之憑證已過期後始可移除」。這是准許移除，不是說一定移除。**未確認**：MOICA 實際上移不移除。
-- **實測**：過期的卡片照常簽章，簽章驗得過（iamreal ADR-0008，一張卡片，2026-11-14[^iamreal-adr0008]）。
+- **實測**：過期的卡片照常簽章，簽章驗得過（[iamreal ADR-0008](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0008-add-validity-check-to-certificate-circuit.md)，一張卡片，2026-11-14）。
 - **為什麼重要**：「不在清冊上」不等於「有效」。電路要另外檢查效期，驗證端要確認電路用的時間是自己指定的，不是持卡人填的。
 
 ### MOICA-REV-02　暫時停用是掛失的快速通道，清冊怎麼記沒有寫明
 
-- **依據**：作業基準 §4.9（頁 30）：暫時停用全天候受理，廢止不是；§4.9.16（頁 38）：受理當日完成，最長到憑證到期，可以恢復成有效。**作業基準沒有寫停用中的憑證列在清冊上**；OCSP 的狀態只有有效、已廢止、未知三種（§7.3，頁 65）。iamreal 的規格寫清冊只在停用期間列出停用的憑證（"CRLs list suspended certificates only while they are suspended"）[^iamreal-revocation-tree]，本文件沒有找到它的查證紀錄，列為**未確認**。
+- **依據**：作業基準 §4.9（頁 30）：暫時停用全天候受理，廢止不是；§4.9.16（頁 38）：受理當日完成，最長到憑證到期，可以恢復成有效。**作業基準沒有寫停用中的憑證列在清冊上**；OCSP 的狀態只有有效、已廢止、未知三種（§7.3，頁 65）。iamreal 的規格寫清冊只在停用期間列出停用的憑證（"CRLs list suspended certificates only while they are suspended"）（[iamreal 的撤銷樹規格](https://github.com/iamreal-tw/iamreal/blob/main/spec/revocation-tree.md)），本文件沒有找到它的查證紀錄，列為**未確認**。
 - **為什麼重要**：掛失的卡擋不擋得住，看這一點。如果停用中的憑證確實在清冊上，序號從清冊消失是正常的（恢復使用），驗證端也不能一直接受舊清冊。
 
 ### MOICA-REV-03　清冊有時間差
 
-- **依據**：作業基準：臨櫃受理廢止後 1 個工作天內完成（§4.9.5，頁 35）；清冊每天至少簽發一次、有效不超過 36 小時，完成廢止後 24 小時內重新簽發（§4.9.7，頁 35）。**實測**：2026-11-20 到 27 日，每一代每天 4 份，`nextUpdate` 約在 36 小時後[^iamreal-moica-research]。
+- **依據**：作業基準：臨櫃受理廢止後 1 個工作天內完成（§4.9.5，頁 35）；清冊每天至少簽發一次、有效不超過 36 小時，完成廢止後 24 小時內重新簽發（§4.9.7，頁 35）。**實測**：2026-11-20 到 27 日，每一代每天 4 份，`nextUpdate` 約在 36 小時後（[iamreal 的研究紀錄](https://github.com/iamreal-tw/iamreal/blob/main/docs/research/moica-2026-11-25.md)）。
 - **為什麼重要**：驗證端要決定接受多舊的清冊。太嚴，MOICA 停發就全部停擺；太寬，掛失的卡能用更久。
 
 ### MOICA-REV-04　廢止只在下一次驗證時生效
@@ -96,7 +96,7 @@
 
 ### MOICA-CERT-02　延伸欄位的順序是觀察到的
 
-- **依據**：**實測**：三張憑證順序相同；**轉述**：格式剖繪說實際順序可能不同（iamreal ADR-0010[^iamreal-adr0010]）。
+- **依據**：**實測**：三張憑證順序相同；**轉述**：格式剖繪說實際順序可能不同（[iamreal ADR-0010](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0010-check-key-usage-in-certificate-circuit.md)）。
 - **為什麼重要**：照固定順序讀欄位的電路，遇到不同順序要直接失敗，不能讀錯。
 
 ### MOICA-CERT-03　憑證裡可能有電子郵件
@@ -111,19 +111,19 @@
 
 ### MOICA-CERT-05　憑證裡有身分證字號末四碼
 
-- **依據**：**實測**和**轉述**：在主體目錄屬性裡（iamreal ADR-0011[^iamreal-adr0011]）。
+- **依據**：**實測**和**轉述**：在主體目錄屬性裡（[iamreal ADR-0011](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0011-accept-only-citizen-primary-card-certificates.md)）。
 - **為什麼重要**：電路讀得到，不要輸出。
 
 ## 發證金鑰（CA）
 
 ### MOICA-CA-01　同時有好幾代
 
-- **依據**：作業基準 §6.3.2.1（頁 58）：發證金鑰最長 20 年、簽發憑證最長 10 年（必要時暫時延長）；§6.2.10（頁 57）：舊私密金鑰要到不再簽任何憑證**和廢止清冊**才銷毀；§6.1.4（頁 54–55）：MOICA 自己的憑證由政府憑證總管理中心簽發。**實測**：現行 G2（RSA 2048）和 G3（RSA 4096）各自簽一份完整清冊[^iamreal-revocation-tree]。
+- **依據**：作業基準 §6.3.2.1（頁 58）：發證金鑰最長 20 年、簽發憑證最長 10 年（必要時暫時延長）；§6.2.10（頁 57）：舊私密金鑰要到不再簽任何憑證**和廢止清冊**才銷毀；§6.1.4（頁 54–55）：MOICA 自己的憑證由政府憑證總管理中心簽發。**實測**：現行 G2（RSA 2048）和 G3（RSA 4096）各自簽一份完整清冊（[iamreal 的撤銷樹規格](https://github.com/iamreal-tw/iamreal/blob/main/spec/revocation-tree.md)）。
 - **為什麼重要**：驗證端要自己固定接受哪些發證公鑰，不能收持卡人給的；清冊要和發證金鑰配對；之後會有新的一代，長度可能不同。
 
 ## 版本差異：2.1 到 2.2
 
-2.2 版[^moica-2026-cps22] 和 2.1 版[^moica-2024-cps21] 做了逐句文字比對。內政部沒有公布修訂對照表。和設計有關的改變：
+[2.2 版](https://moica.nat.gov.tw/moica//upload/repository/1a21204c7f4000008879.pdf) 和 2.1 版 做了逐句文字比對。內政部沒有公布修訂對照表。和設計有關的改變：
 
 - 用戶金鑰**拿掉 ECC 521 位元**（§6.1.5、§6.1.6、§6.3.2.2），2.1 版准許。**未確認**：有沒有簽發過。
 - 發證金鑰從 2048 位元改成「2048位元(含)以上」（§6.1.5、§6.3.2.1）。
@@ -137,11 +137,3 @@
 
 - §4.7.1（頁 28）寫用戶私密金鑰使用期限 10 年到期要更換；§6.3.2.2（頁 58–59）寫最長 8 年。
 - §6.1.5 寫用 SHA-256 簽發；§7.1.3 准許 SHA-384、SHA-512。
-
-[^iamreal-adr0010]: [ADR-0010：電路檢查憑證的金鑰用途](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0010-check-key-usage-in-certificate-circuit.md)
-[^iamreal-adr0011]: [ADR-0011：電路只認國民的正卡](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0011-accept-only-citizen-primary-card-certificates.md)
-[^iamreal-adr0008]: [ADR-0008：電路檢查憑證的效期](https://github.com/iamreal-tw/iamreal/blob/main/docs/adr/0008-add-validity-check-to-certificate-circuit.md)
-[^iamreal-revocation-tree]: [Revocation tree (spec)](https://github.com/iamreal-tw/iamreal/blob/main/spec/revocation-tree.md)
-[^iamreal-moica-research]: [研究：內政部 2026-11-25 的兩則公告對服務的影響](https://github.com/iamreal-tw/iamreal/blob/main/docs/research/moica-2026-11-25.md)
-[^moica-2026-cps22]: [憑證實務作業基準第 2.2 版](https://moica.nat.gov.tw/moica//upload/repository/1a21204c7f4000008879.pdf)
-[^moica-2024-cps21]: 憑證實務作業基準第 2.1 版
