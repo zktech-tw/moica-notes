@@ -36,3 +36,9 @@
 ## 不收的東西
 
 任何真人的憑證、簽章、姓名、序號，包括沒有逐行看過的遮罩報告。`.gitignore` 擋掉常見的憑證副檔名，但擋不掉貼在文字裡的內容。
+
+## 授權
+
+- 程式和範本（`fixtures/` 裡的 `.py` 和 `.json`）：[MIT](LICENSE)。
+- 文字內容（`.md`）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant)。引用時請標明 zktech-tw/moica-notes。
+- 引自內政部《憑證實務作業基準》和其他來源的文字，權利屬於原作者，不在上面的授權範圍。
