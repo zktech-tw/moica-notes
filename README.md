@@ -19,7 +19,7 @@
 2. [通過一份證明，能下什麼結論](what-a-proof-shows.md)
 3. [卡片怎麼讀](reading-the-card.md)
 
-其他：[格式](formats.md)、[發證金鑰](authorities.md)、[觀察紀錄](observations/README.md)、[假憑證](fixtures/README.md)、[還沒查清楚的](open-questions.md)、[來源](sources.md)。
+其他：[格式](formats.md)、[發證金鑰](authorities.md)、[觀察紀錄](observations/README.md)、[假憑證](fixtures/README.md)、[還沒查清楚的](open-questions.md)、[來源](sources.md)、作業基準和格式剖繪的[好讀版](readable/README.md)。
 
 ## 依據的標記
 
@@ -44,4 +44,4 @@
 
 - 程式和範本（`fixtures/` 裡的 `.py` 和 `.json`）：[MIT](LICENSE)。
 - 文字內容（`.md`）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hant)。引用時請標明 zktech-tw/moica-notes。
-- 引自內政部《憑證實務作業基準》和其他來源的文字，權利屬於原作者，不在上面的授權範圍。
+- `readable/` 底下的 Markdown 是官方文件的改寫整理，和引自作業基準、格式剖繪等來源的文字，權利屬於原作者，不在上面的授權範圍（見[來源](sources.md)）。
