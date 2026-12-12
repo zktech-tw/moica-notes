@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRL Explorer</title>
+<style>
+  :root { --bg:#fff; --fg:#1c1c1e; --mut:#6b6b70; --line:#e2e2e6; --card:#f6f6f8; --acc:#2d5bd6; --bar:#7a9bea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16161a; --fg:#ececf0; --mut:#9a9aa3; --line:#2c2c33; --card:#1e1e24; --acc:#8aa8ff; --bar:#4d6bc4; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 -apple-system, "Segoe UI", "Noto Sans TC", sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 28px 0 10px; }
+  .sub { color: var(--mut); margin: 0 0 16px; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 28px; text-align: center; color: var(--mut); cursor: pointer; }
+  #drop.over { border-color: var(--acc); color: var(--acc); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border-radius: 8px; padding: 10px 12px; }
+  .card b { display:block; font-size: 12px; color: var(--mut); font-weight: 500; }
+  .card span { word-break: break-all; font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; }
+  .row { display:flex; align-items:center; gap:8px; margin: 3px 0; }
+  .row .lab { width: 190px; flex: none; }
+  .row .bar { height: 14px; background: var(--bar); border-radius: 3px; min-width: 1px; }
+  .row .n { color: var(--mut); font-variant-numeric: tabular-nums; }
+  .months { display:flex; align-items:flex-end; gap:3px; height:120px; padding-bottom: 18px; }
+  .months div { flex:1; background: var(--bar); position:relative; min-width:6px; border-radius:2px 2px 0 0; }
+  .months div i { position:absolute; bottom:-16px; left:50%; transform:translateX(-50%) rotate(-45deg); transform-origin: left; font-size:9px; color:var(--mut); font-style:normal; white-space:nowrap; }
+  input, select, button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  input.wide { width: min(560px, 100%); }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--acc); }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--mut); font-weight: 500; font-size: 12px; cursor: pointer; user-select: none; }
+  .res { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--card); }
+  .ok { color: #1f8f4d; } .bad { color: #c8372d; }
+  .ctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin: 8px 0; }
+  details { margin-top: 8px; } summary { cursor: pointer; color: var(--mut); }
+  .note { color: var(--mut); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CRL Explorer</h1>
+  <p class="sub">在瀏覽器裡解析 X.509 CRL（DER）。檔案不會上傳到任何地方。<span class="note">下載：<span class="mono">curl -O http://crl-moica.moi.gov.tw/crl/MOICA-G3-complete.crl</span></span></p>
+
+  <div id="drop">把 .crl 檔拖進來，或點這裡選檔
+    <input id="file" type="file" accept=".crl,.der,.bin,*/*" hidden>
+  </div>
+  <div id="status" class="note" style="margin-top:8px"></div>
+
+  <div id="out" hidden>
+    <h2>清冊本身</h2>
+    <div class="grid" id="hdr"></div>
+
+    <h2>檢查</h2>
+    <div id="checks"></div>
+
+    <h2>原因碼</h2>
+    <div id="reasons"></div>
+
+    <h2>每月撤銷筆數（依撤銷日期）</h2>
+    <div class="months" id="months"></div>
+
+    <h2>用序號查詢</h2>
+    <div class="ctl">
+      <input id="q" class="wide mono" placeholder="十六進位序號，例如 1000888F391CF2B27258C70F5E1589FC">
+      <button id="go">查</button>
+    </div>
+    <div id="qres"></div>
+    <p class="note">清冊依序號排序，所以不在清冊裡的序號，會顯示排在它前後的兩筆；這就是排序清單做「不在清冊中」證明時用的那一對相鄰項。</p>
+
+    <h2>瀏覽</h2>
+    <div class="ctl">
+      <select id="fr"><option value="">全部原因</option></select>
+      <select id="sort">
+        <option value="serial">依序號</option>
+        <option value="date-desc">依撤銷日期（新→舊）</option>
+        <option value="date-asc">依撤銷日期（舊→新）</option>
+      </select>
+      <button id="prev">←</button>
+      <span id="page" class="note"></span>
+      <button id="next">→</button>
+    </div>
+    <table><thead><tr><th>#</th><th>序號</th><th>撤銷時間 (UTC)</th><th>原因</th></tr></thead><tbody id="rows"></tbody></table>
+
+    <details><summary>清冊延伸欄位</summary><div id="exts" class="mono"></div></details>
+  </div>
+</main>
+
+<script>
+"use strict";
+// ---------- DER ----------
+const OID = {
+  "2.5.4.6":"C","2.5.4.10":"O","2.5.4.11":"OU","2.5.4.3":"CN","2.5.4.5":"serialNumber","2.5.4.7":"L","2.5.4.8":"ST",
+  "1.2.840.113549.1.1.11":"sha256WithRSAEncryption","1.2.840.113549.1.1.12":"sha384WithRSAEncryption","1.2.840.113549.1.1.13":"sha512WithRSAEncryption",
+  "2.5.29.35":"authorityKeyIdentifier","2.5.29.20":"cRLNumber","2.5.29.21":"reasonCode","2.5.29.24":"invalidityDate",
+  "2.5.29.28":"issuingDistributionPoint","2.5.29.27":"deltaCRLIndicator","2.5.29.46":"freshestCRL","2.5.29.29":"certificateIssuer"
+};
+const REASON = ["unspecified","keyCompromise","cACompromise","affiliationChanged","superseded","cessationOfOperation","certificateHold","(7 未使用)","removeFromCRL","privilegeWithdrawn","aACompromise"];
+const REASON_ZH = ["未指定","金鑰遭破解","CA 遭破解","隸屬關係變更 Affiliation Changed","被取代 Superseded","停止使用 Cessation Of Operation","暫時停用 Certificate Hold","—","移出清冊","權限撤回","AA 遭破解"];
+
+function tlv(b, p) {
+  const tag = b[p]; let l = b[p+1], h = 2;
+  if (l & 0x80) { const n = l & 0x7f; l = 0; for (let i = 0; i < n; i++) l = l * 256 + b[p+2+i]; h = 2 + n; }
+  return { tag, start: p, body: p + h, end: p + h + l };
+}
+function kids(b, t) { const out = []; let p = t.body; while (p < t.end) { const k = tlv(b, p); out.push(k); p = k.end; } return out; }
+function hex(b, s, e) { let r = ""; for (let i = s; i < e; i++) r += (b[i] < 16 ? "0" : "") + b[i].toString(16); return r.toUpperCase(); }
+function oid(b, t) {
+  const parts = []; let v = 0;
+  for (let i = t.body; i < t.end; i++) {
+    v = v * 128 + (b[i] & 0x7f);
+    if (!(b[i] & 0x80)) {
+      if (parts.length === 0) { const f = v < 80 ? Math.floor(v / 40) : 2; parts.push(f, v - f * 40); } else parts.push(v);
+      v = 0;
+    }
+  }
+  return parts.join(".");
+}
+function str(b, t) {
+  const s = b.subarray(t.body, t.end);
+  if (t.tag === 0x1e) return new TextDecoder("utf-16be").decode(s);
+  return new TextDecoder(t.tag === 0x0c ? "utf-8" : "utf-8").decode(s);
+}
+function time(b, t) {
+  const s = new TextDecoder().decode(b.subarray(t.body, t.end));
+  let y, r;
+  if (t.tag === 0x17) { y = +s.slice(0, 2); y += y >= 50 ? 1900 : 2000; r = s.slice(2); } else { y = +s.slice(0, 4); r = s.slice(4); }
+  return Date.UTC(y, +r.slice(0, 2) - 1, +r.slice(2, 4), +r.slice(4, 6), +r.slice(6, 8), +(r.slice(8, 10) || 0));
+}
+function intHex(b, t) {
+  let s = t.body; if (b[s] === 0 && t.end - s > 1 && b[s+1] >= 0x80) s++;
+  return hex(b, s, t.end);
+}
+function name(b, t) {
+  return kids(b, t).map(rdn => kids(b, rdn).map(atv => {
+    const [o, v] = kids(b, atv); return (OID[oid(b, o)] || oid(b, o)) + "=" + str(b, v);
+  }).join("+")).join(", ");
+}
+
+function parse(buf) {
+  const b = buf, top = tlv(b, 0), [tbs, sigAlg, sigVal] = kids(b, top);
+  const f = kids(b, tbs); let i = 0;
+  const info = { size: b.length, entries: 0 };
+  if (f[i].tag === 0x02) { info.version = b[f[i].body] + 1; i++; }
+  info.sigAlg = OID[oid(b, kids(b, f[i])[0])] || oid(b, kids(b, f[i])[0]); i++;
+  info.issuer = name(b, f[i]); i++;
+  info.thisUpdate = time(b, f[i]); i++;
+  if (f[i] && (f[i].tag === 0x17 || f[i].tag === 0x18)) { info.nextUpdate = time(b, f[i]); i++; }
+  let list = null, exts = null;
+  if (f[i] && f[i].tag === 0x30) { list = f[i]; i++; }
+  if (f[i] && f[i].tag === 0xa0) exts = f[i];
+  info.sigBytes = sigVal.end - sigVal.body - 1;
+
+  const serials = [], dates = [], reasons = [], extKinds = {};
+  if (list) {
+    let p = list.body;
+    while (p < list.end) {
+      const e = tlv(b, p), k = kids(b, e);
+      serials.push(intHex(b, k[0])); dates.push(time(b, k[1]));
+      let r = -1;
+      if (k[2]) for (const x of kids(b, k[2])) {
+        const xk = kids(b, x), id = oid(b, xk[0]), nm = OID[id] || id;
+        extKinds[nm] = (extKinds[nm] || 0) + 1;
+        if (id === "2.5.29.21") { const oc = xk[xk.length - 1], en = tlv(b, oc.body); r = b[en.body]; }
+      }
+      reasons.push(r);
+      p = e.end;
+    }
+  }
+  info.entries = serials.length;
+  info.exts = [];
+  if (exts) for (const x of kids(b, tlv(b, exts.body))) {
+    const xk = kids(b, x), id = oid(b, xk[0]), oc = xk[xk.length - 1], inner = tlv(b, oc.body);
+    let val = "";
+    if (id === "2.5.29.20") val = BigInt("0x" + intHex(b, inner)).toString();
+    else if (id === "2.5.29.35") { const kk = kids(b, inner).find(z => z.tag === 0x80); val = kk ? hex(b, kk.body, kk.end).match(/../g).join(":") : ""; }
+    else val = hex(b, oc.body, oc.end);
+    info.exts.push({ name: OID[id] || id, critical: xk.length > 2 && b[xk[1].body] !== 0, val });
+  }
+  return { info, serials, dates, reasons, extKinds };
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+let D = null, order = null, pageNo = 0;
+const PAGE = 100;
+const fmt = ms => new Date(ms).toISOString().replace("T", " ").replace(".000Z", "");
+const n = x => x.toLocaleString("en-US");
+const rname = r => r < 0 ? "（無）" : (REASON[r] || r) + (REASON_ZH[r] ? "　" + REASON_ZH[r] : "");
+
+$("drop").onclick = () => $("file").click();
+$("file").onchange = e => e.target.files[0] && load(e.target.files[0]);
+["dragover", "dragenter"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]));
+
+async function load(file) {
+  $("status").textContent = "解析中…";
+  await new Promise(r => setTimeout(r, 20));
+  try {
+    const raw = new Uint8Array(await file.arrayBuffer());
+    let buf = raw;
+    if (raw[0] === 0x2d) { // PEM
+      const t = new TextDecoder().decode(raw).replace(/-----[^-]+-----|\s/g, "");
+      buf = Uint8Array.from(atob(t), c => c.charCodeAt(0));
+    }
+    const t0 = performance.now();
+    D = parse(buf);
+    D.info.name = file.name;
+    try { D.info.sha = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", raw)), 0, 32); } catch { D.info.sha = "（此環境不能算 SHA-256）"; }
+    $("status").textContent = `解析 ${n(D.info.entries)} 筆，用了 ${Math.round(performance.now() - t0)} ms。`;
+    render();
+  } catch (err) { console.error(err); $("status").textContent = "解析失敗：" + err.message + "（確認是 DER 或 PEM 的 CRL）"; }
+}
+
+function cmp(a, b) { return a.length - b.length || (a < b ? -1 : a > b ? 1 : 0); }
+function bsearch(s) {
+  let lo = 0, hi = D.serials.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (cmp(D.serials[m], s) < 0) lo = m + 1; else hi = m; }
+  return lo;
+}
+
+function render() {
+  const { info, serials, dates, reasons } = D;
+  $("out").hidden = false;
+  const card = (k, v) => `<div class="card"><b>${k}</b><span>${v}</span></div>`;
+  $("hdr").innerHTML = [
+    card("檔案", `${info.name}（${n(info.size)} 位元組）`),
+    card("SHA-256", `<span class="mono">${info.sha}</span>`),
+    card("版本", "v" + info.version), card("簽章演算法", info.sigAlg + `（簽章 ${info.sigBytes} 位元組）`),
+    card("發行者", info.issuer), card("thisUpdate", fmt(info.thisUpdate) + " UTC"),
+    card("nextUpdate", info.nextUpdate ? fmt(info.nextUpdate) + " UTC" : "（無）"),
+    card("更新視窗", info.nextUpdate ? ((info.nextUpdate - info.thisUpdate) / 3600000).toFixed(1) + " 小時" : "—"),
+    card("撤銷筆數", n(info.entries)), card("平均每筆", info.entries ? (info.size / info.entries).toFixed(1) + " 位元組" : "—"),
+  ].join("");
+  $("exts").innerHTML = info.exts.map(e => `${e.name}${e.critical ? " (critical)" : ""}: ${e.val}`).join("<br>") || "（無）";
+
+  let sorted = true, dup = 0; const lens = {};
+  for (let i = 0; i < serials.length; i++) {
+    lens[serials[i].length / 2] = (lens[serials[i].length / 2] || 0) + 1;
+    if (i) { const c = cmp(serials[i - 1], serials[i]); if (c > 0) sorted = false; if (c === 0) dup++; }
+  }
+  let dsorted = true; for (let i = 1; i < dates.length; i++) if (dates[i - 1] > dates[i]) { dsorted = false; break; }
+  let dmin = Infinity, dmax = -Infinity;
+  for (const d of dates) { if (d < dmin) dmin = d; if (d > dmax) dmax = d; }
+  D.sorted = sorted;
+  const li = s => `<div>${s}</div>`;
+  $("checks").innerHTML =
+    li(`依序號排序：<b class="${sorted ? "ok" : "bad"}">${sorted ? "是" : "否"}</b>　重複序號：${dup}`) +
+    li(`依撤銷日期排序：${dsorted ? "是" : "否"}`) +
+    li(`序號長度（位元組）：${Object.entries(lens).map(([k, v]) => `${k} → ${n(v)}`).join("，")}`) +
+    li(`每筆的延伸欄位：${Object.entries(D.extKinds).map(([k, v]) => `${k} × ${n(v)}`).join("，") || "（無）"}`) +
+    li(`撤銷時間範圍：${dates.length ? fmt(dmin) + " ～ " + fmt(dmax) : "—"}`);
+
+  const rc = {}; reasons.forEach(r => rc[r] = (rc[r] || 0) + 1);
+  const rmax = Math.max(...Object.values(rc), 1);
+  $("reasons").innerHTML = Object.entries(rc).sort((a, b) => b[1] - a[1]).map(([r, c]) =>
+    `<div class="row"><span class="lab">${rname(+r)}</span><div class="bar" style="width:${(c / rmax) * 55}%"></div><span class="n">${n(c)}（${(c / serials.length * 100).toFixed(1)}%）</span></div>`).join("");
+
+  const mo = {}; dates.forEach(d => { const k = new Date(d).toISOString().slice(0, 7); mo[k] = (mo[k] || 0) + 1; });
+  const keys = Object.keys(mo).sort(), mm = Math.max(...Object.values(mo), 1);
+  $("months").innerHTML = keys.map(k => `<div title="${k}: ${n(mo[k])}" style="height:${(mo[k] / mm) * 100}%"><i>${k}</i></div>`).join("");
+
+  const sel = $("fr");
+  sel.innerHTML = `<option value="">全部原因</option>` + Object.keys(rc).sort((a, b) => a - b).map(r => `<option value="${r}">${rname(+r)}（${n(rc[r])}）</option>`).join("");
+  pageNo = 0; rebuild();
+}
+
+function rebuild() {
+  const f = $("fr").value, s = $("sort").value, idx = [];
+  for (let i = 0; i < D.serials.length; i++) if (f === "" || D.reasons[i] === +f) idx.push(i);
+  if (s === "date-desc") idx.sort((a, b) => D.dates[b] - D.dates[a]);
+  else if (s === "date-asc") idx.sort((a, b) => D.dates[a] - D.dates[b]);
+  order = idx; showPage();
+}
+function showPage() {
+  const pages = Math.max(1, Math.ceil(order.length / PAGE));
+  pageNo = Math.min(Math.max(pageNo, 0), pages - 1);
+  $("page").textContent = `第 ${pageNo + 1} / ${n(pages)} 頁，共 ${n(order.length)} 筆`;
+  $("rows").innerHTML = order.slice(pageNo * PAGE, (pageNo + 1) * PAGE).map((i, k) =>
+    `<tr><td>${n(i + 1)}</td><td class="mono">${D.serials[i]}</td><td>${fmt(D.dates[i])}</td><td>${rname(D.reasons[i])}</td></tr>`).join("");
+}
+$("fr").onchange = () => { pageNo = 0; rebuild(); };
+$("sort").onchange = () => { pageNo = 0; rebuild(); };
+$("prev").onclick = () => { pageNo--; showPage(); };
+$("next").onclick = () => { pageNo++; showPage(); };
+
+function lookup() {
+  if (!D) return;
+  let s = $("q").value.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+  if (!s) return;
+  if (s.length % 2) s = "0" + s;
+  s = s.replace(/^(00)+(?=..)/, "");
+  const out = $("qres");
+  if (!D.sorted) { out.innerHTML = `<div class="res">清冊不是依序號排序，二分搜尋不可靠。</div>`; return; }
+  const i = bsearch(s), hit = i < D.serials.length && D.serials[i] === s;
+  const row = j => `<tr><td>${n(j + 1)}</td><td class="mono">${D.serials[j]}</td><td>${fmt(D.dates[j])}</td><td>${rname(D.reasons[j])}</td></tr>`;
+  if (hit) out.innerHTML = `<div class="res"><b class="bad">在清冊中</b>（第 ${n(i + 1)} 筆）<table><tbody>${row(i)}</tbody></table></div>`;
+  else out.innerHTML = `<div class="res"><b class="ok">不在清冊中</b>　它會排在第 ${n(i)} 筆和第 ${n(i + 1)} 筆之間：<table><tbody>${i > 0 ? row(i - 1) : ""}${i < D.serials.length ? row(i) : ""}</tbody></table>
+    <div class="note">${i === 0 ? "比清冊裡所有序號都小。" : ""}${i === D.serials.length ? "比清冊裡所有序號都大。" : ""}注意：「不在清冊中」只代表這份清冊沒列，不代表這張憑證有效（可能已過期、尚未生效，或是別的簽發者）。</div></div>`;
+}
+$("go").onclick = lookup;
+$("q").addEventListener("keydown", e => e.key === "Enter" && lookup());
+</script>
+</body>
+</html>

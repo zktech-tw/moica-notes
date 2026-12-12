@@ -19,7 +19,7 @@
 2. [通過一份證明，能下什麼結論](what-a-proof-shows.md)
 3. [卡片怎麼讀](reading-the-card.md)
 
-其他：[格式](formats.md)、[發證金鑰](authorities.md)、[觀察紀錄](observations/README.md)、[假憑證](fixtures/README.md)、[還沒查清楚的](open-questions.md)、[來源](sources.md)、作業基準和格式剖繪的[好讀版](readable/README.md)。
+其他：[格式](formats.md)、[發證金鑰](authorities.md)、[觀察紀錄](observations/README.md)、[假憑證](fixtures/README.md)、[廢止清冊檢視器](tools/crl-explorer/README.md)、[還沒查清楚的](open-questions.md)、[來源](sources.md)、作業基準和格式剖繪的[好讀版](readable/README.md)。
 
 ## 依據的標記
 
